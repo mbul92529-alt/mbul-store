@@ -64,10 +64,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdro
 <div class="field"><label>Alamat (jika perlu antar)</label><input id="address" placeholder="Alamat lengkap"></div>
 <div class="field full"><label>Detail pesanan *</label><textarea id="details" required placeholder="Jelaskan ukuran kertas, warna/BW, jenis jilid, jumlah halaman, atau detail jasa yang dibutuhkan."></textarea></div>
 <div class="field full"><label>Lampiran dokumen (opsional)</label><input id="file" type="file" multiple><span class="hint">File tidak diunggah otomatis ke website. Setelah WhatsApp terbuka, kirim dokumen langsung melalui chat admin.</span></div>
-</div><button class="wa" style="margin-top:18px" type="submit">Kirim pesanan ke WhatsApp ↗</button><p class="hint">Harga dan ketersediaan dikonfirmasi admin sebelum pembayaran.</p></form>
-<aside class="payment"><h3>Pembayaran QRIS</h3><p>Scan QRIS MBUL STORE melalui aplikasi pembayaran yang mendukung QRIS. Pastikan nominal sudah dikonfirmasi admin sebelum membayar.</p><img src="assets/qris.webp" alt="QRIS MBUL STORE"><p><b>Nama merchant:</b> mbul store<br><b>NMID:</b> ID1026471292049</p><p class="notice">Simpan bukti pembayaran dan kirimkan ke WhatsApp admin untuk verifikasi. Jangan melakukan pembayaran sebelum nominal dan pesanan dikonfirmasi.</p></aside></div></div></section>
+</div><button class="wa" style="margin-top:18px" type="submit">Kirim pesanan & konfirmasi via WhatsApp ↗</button><p class="hint">Harga dan ketersediaan dikonfirmasi admin sebelum pembayaran.</p></form>
+<aside class="payment"><h3>Pembayaran QRIS</h3><p>Scan QRIS MBUL STORE melalui aplikasi pembayaran yang mendukung QRIS. Pastikan nominal sudah dikonfirmasi admin sebelum membayar.</p><img src="assets/qris.webp" alt="QRIS MBUL STORE"><p><b>Nama merchant:</b> mbul store<br><b>NMID:</b> ID1026471292049</p><p class="notice">Simpan bukti pembayaran dan kirimkan ke WhatsApp admin untuk verifikasi. Jangan melakukan pembayaran sebelum nominal dan pesanan dikonfirmasi.</p><button class="wa" type="button" onclick="paymentConfirm()" style="margin-top:12px">Konfirmasi Pembayaran via WhatsApp ↗</button></aside></div></div></section>
 
-<section class="section"><div class="wrap"><div class="sectionHead"><div><h2>Hubungi admin</h2><p>Konsultasi kebutuhan, cek estimasi, dan konfirmasi pesanan.</p></div></div><div class="contact"><a href="https://wa.me/6282283153323" target="_blank" rel="noopener">WhatsApp 1: 082283153323 ↗</a><a href="https://wa.me/6285945863215" target="_blank" rel="noopener">WhatsApp 2: 085945863215 ↗</a></div></div></section>
+<section class="section"><div class="wrap"><div class="sectionHead"><div><h2>Hubungi admin</h2><p>Konsultasi kebutuhan, cek estimasi, dan konfirmasi pesanan.</p></div></div><div class="contact"><a href="#" onclick="consultAdmin(0);return false">💬 Konsultasi Admin 1 ↗</a><a href="#" onclick="consultAdmin(1);return false">💬 Konsultasi Admin 2 ↗</a></div><p class="hint" style="margin-top:12px">Pilih admin. WhatsApp akan terbuka dengan pesan konsultasi yang sudah disiapkan.</p></div></section>
 </main>
 <footer><div class="wrap"><div class="brand"><span class="logo">M</span> MBUL STORE</div><p>Fotokopi • Percetakan • Jasa Dokumen • Website</p><p>© <span id="year"></span> MBUL STORE. Semua hak dilindungi.</p></div></footer>
 <div class="mobileBar"><a href="#pesan">Pesan Sekarang via WhatsApp</a></div>
@@ -98,6 +98,21 @@ document.getElementById("pklPackages").innerHTML=pkl.map((x,i)=>`<article class=
 document.getElementById("digitalServices").innerHTML=digital.map(x=>card(x[0],x[1],x[3],x[2],x[1])).join("");
 const services=[...printItems.map(x=>x[1]),"Jasa laporan PKL","Joki makalah","Joki CV + surat lamaran","Desain poster","Joki website","Joki berlangganan 1 bulan"];
 document.getElementById("service").innerHTML+=[...new Set(services)].map(s=>`<option>${s}</option>`).join("");
+function openAdminChat(index,message){
+ const number=waNumbers[index]||waNumbers[0];
+ const url="https://wa.me/"+number+"?text="+encodeURIComponent(message);
+ window.open(url,"_blank","noopener");
+}
+function consultAdmin(index){
+ openAdminChat(index,"Halo MBUL STORE, saya ingin konsultasi mengenai layanan.\n\nBoleh saya bertanya tentang pilihan layanan, harga, ketentuan, dan estimasi pengerjaan?\n\nTerima kasih.");
+}
+function paymentConfirm(){
+ const name=document.getElementById("customer").value.trim();
+ const service=document.getElementById("service").value;
+ const amount=document.getElementById("package").value;
+ const message="Halo MBUL STORE, saya ingin konfirmasi pembayaran QRIS.\n\nNama: "+(name||"-")+"\nLayanan: "+(service||"-")+"\nPaket: "+(amount||"-")+"\n\nSaya akan mengirimkan bukti pembayaran melalui chat ini. Mohon dibantu verifikasi. Terima kasih.";
+ openAdminChat(0,message);
+}
 function chooseService(s,p){document.getElementById("service").value=s;if(p)document.getElementById("package").value=p;document.getElementById("pesan").scrollIntoView({behavior:"smooth"});}
 document.querySelectorAll("[data-service]").forEach(el=>el.addEventListener("click",()=>{setTimeout(()=>chooseService(el.dataset.service),50)}));
 document.getElementById("orderForm").addEventListener("submit",e=>{
@@ -113,12 +128,15 @@ document.getElementById("orderForm").addEventListener("submit",e=>{
  document.getElementById("delivery").value,
  document.getElementById("address").value||"-",
  document.getElementById("details").value
-];
- let msg="Halo MBUL STORE, saya ingin membuat pesanan.%0A%0A"+names.map((n,i)=>`*${n}:* ${encodeURIComponent(vals[i])}`).join("%0A");
- const f=document.getElementById("file");if(f.files.length)msg+="%0A%0A*Lampiran:* Saya akan mengirim "+f.files.length+" file melalui chat WhatsApp.";
- msg+="%0A%0AMohon konfirmasi harga, ketersediaan, dan estimasi pengerjaan. Terima kasih.";
- window.open("https://wa.me/"+waNumbers[0]+"?text="+msg,"_blank");
+ ];
+ let message="Halo MBUL STORE, saya ingin membuat pesanan dan meminta konfirmasi.\\n\\n"+
+   names.map((n,i)=>n+": "+vals[i]).join("\\n");
+ const fileInput=document.getElementById("file");
+ if(fileInput.files.length) message+="\\n\\nSaya akan mengirim "+fileInput.files.length+" lampiran melalui chat WhatsApp.";
+ message+="\\n\\nMohon konfirmasi harga, ketersediaan, total pembayaran, dan estimasi pengerjaan. Terima kasih.";
+ openAdminChat(0,message);
 });
+
 document.getElementById("year").textContent=new Date().getFullYear();
 </script>
 </body></html>
