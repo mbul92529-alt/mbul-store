@@ -129,11 +129,11 @@ document.getElementById("orderForm").addEventListener("submit",e=>{
  document.getElementById("address").value||"-",
  document.getElementById("details").value
  ];
- let message="Halo MBUL STORE, saya ingin membuat pesanan dan meminta konfirmasi.\\n\\n"+
-   names.map((n,i)=>n+": "+vals[i]).join("\\n");
+ let message="Halo MBUL STORE, saya ingin membuat pesanan dan meminta konfirmasi.\n\n"+
+   names.map((n,i)=>n+": "+vals[i]).join("\n");
  const fileInput=document.getElementById("file");
- if(fileInput.files.length) message+="\\n\\nSaya akan mengirim "+fileInput.files.length+" lampiran melalui chat WhatsApp.";
- message+="\\n\\nMohon konfirmasi harga, ketersediaan, total pembayaran, dan estimasi pengerjaan. Terima kasih.";
+ if(fileInput.files.length) message+="\n\nSaya akan mengirim "+fileInput.files.length+" lampiran melalui chat WhatsApp.";
+ message+="\n\nMohon konfirmasi harga, ketersediaan, total pembayaran, dan estimasi pengerjaan. Terima kasih.";
  openAdminChat(0,message);
 });
 
